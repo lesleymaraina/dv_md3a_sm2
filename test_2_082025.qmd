@@ -1,0 +1,647 @@
+---
+title: "Encoding Numerical Data: Seeing Magnitude, Relationship, and Variability"
+author: "<br><br><span style='font-size:25px;'><strong>Lesley Chapman Hannah, Ph.D., M.S.</strong></span><br>College of Graduate Studies<br>Northeast Ohio Medical University"
+
+format: 
+  revealjs:
+    #theme: solarized
+    css: style.css
+    slide-number: true
+    chalkboard: 
+      buttons: false
+    preview-links: auto
+    logo: images/Flame.jpg
+    #css: styles.css
+    
+---
+
+## Lecture Outline
+
+
+Encoding Numeric Data for Perception
+
+- Define encoding as the translation from numeric value to visual property
+
+Accuracy of Visual Encodings
+
+- Emphasize why position and length are most precise encodings
+
+Comparing Magnitudes and Relationships
+
+- Plots to compare independent group means and reveal quantitative relationships
+
+Seeing Variation within Data
+
+- Introduce distribution plots that capture variability
+
+
+::: footer
+
+:::
+
+
+## Overview
+
+
+- Visualization is how numbers become perceivable evidence
+
+- Numeric data - encoded visually in a way the human eye can read with accuracy
+
+- Our task is to translate quantitative measures — like tumor volume, creatinine level, or hospital cost — into visual form that preserves clinical and biological meaning
+
+
+::: footer
+
+:::
+
+
+## <span style="font-size:80%">Encoding Numeric Data for Visualization</span> {.smaller}
+
+- **Encoding : the translation step between numbers and perception**
+
+- **Encode numeric data**: map quantitative values — measurements, rates, concentrations, durations — onto visual properties that the human eye can perceive and compare
+
+- For example:
+
+  - Consider a bar chart of mean tumor volume or a scatterplot of gene expression versus dosage, the numbers themselves aren’t visible — what you see are encoded representations
+
+
+
+::: footer
+
+:::
+
+
+## <span style="font-size:80%">Encoding Numeric Data for Visualization</span> {.smaller}
+
+
+Encoding properties within the context of plots:
+
+- **Position** — where a point or line falls on an axis
+
+- **Length** — how tall or long a bar or segment is
+
+- **Area** — the size of a shape or bubble
+
+- **Color** — hue or intensity representing a scale of values
+
+- **Angle or slope** — degree of change or proportion
+
+Each of these properties is a channel through which a numerical difference becomes visually perceptible
+
+
+::: footer
+
+:::
+
+
+
+## <span style="font-size:80%">Encoding transforms abstract quantities into spatial evidence</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+::: {.column width="100%"}
+
+Encoding converts quantitative differences into visual differences that the viewer can process quickly and intuitively
+
+| Numeric Concept | Visual Encoding                                                            |Perceptual Meaning  |
+|------------|---------------------------|------------|
+| Tumor volume (cm^3)    | Bar height                             |More = larger volume      |
+| Time to progression (months)     | Point position on x-axis                                         | Farther right = longer survival     |
+| Fold-change in expression    | Color intensity                                                     | Darker = higher expression   |
+| Hospital cost   | Circle area                                                | Bigger = higher cost   |
+
+
+:::
+
+:::
+::: footer
+:::
+
+
+
+## <span style="font-size:60%"> Encoding choices determine accuracy and interpretability</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+Position and length - key for accurate visual encodings
+
+
+Area and color - possibly perceptually weak
+
+- Color intensity depends on context and contrast, not true magnitude
+
+:::
+
+:::
+::: footer
+:::
+
+
+
+
+## <span style="font-size:60%"> Encoding choices determine accuracy and interpretability</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+Encoding errors distort perception even when numbers are correct
+
+- Truncated bars exaggerate small differences
+
+- Bubble plots overstate change because area grows faster than value
+
+
+Encoding is a scientific decision
+
+- The choice of visual form determines whether viewers perceive quantitative truth or visual illusion
+
+:::
+
+:::
+::: footer
+:::
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+## <span style="font-size:60%">Bars and Columns: Encoding Magnitude by Length</span> {.smaller}
+
+
+::: columns
+::: {.column .small}
+
+*Task*: Compare blood glucose (mean HbA1c) reduction across diabetes therapies
+
+*Plotting Concepts*
+
+- Plot to visualize mean HbA1c reduction across diabetes therapies
+- Each bar represents a treatment arm in a clinical trial
+- Bars encode quantitative values as length from a baseline — ideal for comparing independent groups
+- Axes must start at zero and display negative values
+
+:::
+::: column
+
+```{r}
+#| fig-width: 8
+#| fig-height: 9
+
+# ===============================
+# Bars and Columns
+# Encoding Magnitude by Length
+# ===============================
+
+# Load libraries and simulated data
+library(tidyverse)
+
+set.seed(123)
+
+df_raw <- tibble(
+  treatment = rep(c("Metformin", "GLP-1 RA", "SGLT2i", "Insulin"), each = 50),
+  hba1c_change = c(
+    rnorm(50, -1.2, 0.4),  # Metformin
+    rnorm(50, -1.8, 0.5),  # GLP-1 receptor agonist
+    rnorm(50, -1.4, 0.45), # SGLT2 inhibitor
+    rnorm(50, -0.9, 0.6)   # Insulin
+  )
+)
+
+# Calculate mean and standard error
+df_summary <- df_raw %>%
+  group_by(treatment) %>%
+  summarise(
+    mean_hba1c = mean(hba1c_change),
+    se = sd(hba1c_change) / sqrt(n())
+  )
+
+# Generate Bar Plot with Error Bars
+ggplot(df_summary, aes(x = treatment, y = mean_hba1c)) +
+  geom_col(fill = "#1B9E77") +
+  geom_errorbar(
+    aes(ymin = mean_hba1c - se, ymax = mean_hba1c + se),
+    width = 0.2,
+    linewidth = 0.9
+  ) +
+  labs(
+    title = "Mean HbA1c Reduction by Treatment",
+    x = "Therapy",
+    y = "Mean HbA1c Change (%)"
+  ) +
+  theme_minimal(base_size = 14)
+
+
+```
+:::
+:::
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+
+## <span style="font-size:60%">Scatter Plots: Showing Paired or Temporal Magnitudes</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+Scatter plots are foundational for understanding relationships between two quantitative variables
+
+Each point represents one observation, positioned by its values on two continuous scales 
+
+An independent (predictor) variable on the x-axis and a dependent (response) variable on the y-axis
+
+Common Uses in Biomedical Research
+
+- Pharmacodynamics – Tumor volume vs. drug dosage
+- Epidemiology – BMI vs. systolic blood pressure
+- Genomics – Expression level vs. mutation load
+
+:::
+
+:::
+::: footer
+:::
+
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+## <span style="font-size:60%">Scatter Plots: Showing Paired or Temporal Magnitudes</span> {.smaller}
+
+
+::: columns
+::: {.column .small}
+
+Example: 
+
+Dose-response relationship: Does increasing drug dose reduce tumor volume in treated subjects?
+
+- plot shows each patient’s tumor volume (y-axis) against administered dose (x-axis)
+
+- negative correlation between dose and tumor volume: as dose increases, average tumor volume decreases
+
+- pattern supports a therapeutic effect of the drug within the tested range — higher doses appear to inhibit tumor growth
+
+
+:::
+::: column
+
+```{r}
+#| fig-width: 8
+#| fig-height: 9
+
+# =========================================
+# Scatter Plot: Tumor Volume vs. Drug Dose
+# =========================================
+
+#Load Libraries
+library(tidyverse)
+
+set.seed(101)
+
+# Simulate Data
+n <- 200
+df <- tibble(
+  dose_mg = exp(rnorm(n, log(50), 0.6)),        # positively skewed doses
+  tumor_volume_cc = 250 - 0.25 * dose_mg + rnorm(n, 0, 20)
+) |>
+  mutate(
+    dose_mg = pmin(dose_mg, 400),               # trim extreme values
+    tumor_volume_cc = pmax(tumor_volume_cc, 10) # physiological minimum
+  )
+
+# Generate Plot
+ggplot(df, aes(x = dose_mg, y = tumor_volume_cc)) +
+  geom_point(alpha = 0.45, size = 2, color = "#4B9CD3") +
+  labs(
+    title = "Scatter Plot: Tumor Volume vs. Drug Dose",
+    subtitle = "Each point represents one patient — position encodes paired quantitative values.",
+    x = "Drug Dose (mg)",
+    y = "Tumor Volume (cc)"
+  ) +
+  theme_minimal(base_size = 14)
+
+
+```
+:::
+:::
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+
+
+## <span style="font-size:60%">Distributions: Visualization Variation in Data</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+Plots showing distribution gives the reader information beyond a single summary numbers and represents a full range of observed values for a variable
+
+Distribution plots allow the reader to ask questions beyond: What is the average?
+
+Instead:
+
+- How are values spread out?
+- Are they symmetric or skewed?
+- Are there clusters, gaps, or outliers?
+
+
+:::
+
+:::
+::: footer
+:::
+
+
+## <span style="font-size:60%">Distributions: Visualization Variation in Data</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+Plot choices for displaying distributions:
+
+- Boxplots summarize key percentiles — median, IQR, whiskers, and outliers — giving a compact view of variability
+
+- Violin plots add the shape of the distribution, showing skewness and bimodality that boxplots alone can miss
+
+- Ridgelines stack multiple distributions, allowing quick comparison of trends across treatments, timepoints, or biomarkers
+
+
+:::
+
+:::
+::: footer
+:::
+
+
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+## <span style="font-size:60%">Distributions: Visualization Variation in Data</span> {.smaller}
+
+
+::: columns
+::: {.column .small}
+
+**Question**: 
+
+In patients with an inflammatory condition such as rheumatoid arthritis, does escalating therapy (Placebo $\rightarrow$ Combination) lead to lower and more consistent serum cytokine levels?
+
+**Dataset**:
+
+Dataset (simulated) of cytokine concentrations measured across four treatment arms :
+
+  - Placebo, LowDose, HighDose, and Combination
+  
+  - Each arm contains 150 observations
+
+
+:::
+::: column
+
+```{r}
+#| fig-width: 8
+#| fig-height: 9
+
+# =========================================
+# Distributions Exercise
+# =========================================
+library(tidyverse)
+
+set.seed(2025)
+
+# ---- Simulate a right-skewed cytokine dataset ----
+n_per_arm <- 150
+arms <- c("Placebo", "LowDose", "HighDose", "Combo")
+
+arm_params <- tibble(
+  treatment = arms,
+  log_mu = c(log(18), log(14), log(11), log(9)),   # mean shift by dose
+  log_sd = c(0.55, 0.50, 0.55, 0.60)
+)
+
+df <- arm_params %>%
+  rowwise() %>%
+  mutate(values = list(rlnorm(n_per_arm, meanlog = log_mu, sdlog = log_sd))) %>%
+  unnest(values) %>%
+  ungroup() %>%
+  rename(cytokine = values) %>%
+  mutate(treatment = factor(treatment, levels = arms))
+
+# ---- Add a few high-value outliers ----
+idx_p <- which(df$treatment == "Placebo") %>% sample(6)
+idx_l <- which(df$treatment == "LowDose") %>% sample(4)
+df$cytokine[idx_p] <- df$cytokine[idx_p] + runif(length(idx_p), 60, 110)
+df$cytokine[idx_l] <- df$cytokine[idx_l] + runif(length(idx_l), 40, 80)
+
+# ---- Violin plot ----
+ggplot(df, aes(x = treatment, y = cytokine, fill = treatment)) +
+  geom_violin(trim = FALSE, alpha = 0.75, linewidth = 0.4, color = "gray30") +
+  geom_boxplot(width = 0.12, color = "white", outlier.shape = NA) +
+  stat_summary(fun = median, geom = "point", size = 2, color = "white") +
+  scale_y_continuous(trans = "log10") +
+  labs(
+    title = "Distribution of Cytokine Levels by Treatment Arm",
+    subtitle = "Violin plots show distribution shape, spread, and outliers (log10 scale).",
+    x = "Treatment Arm",
+    y = "Cytokine (log10 scale)"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+
+
+```
+:::
+:::
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+## <span style="font-size:60%">Distributions: Visualization Variation in Data</span> {.smaller}
+
+
+::: columns
+::: {.column .small}
+
+**Question**: 
+
+**Plot choice and interpretation**:
+
+- Violin plot displays the full distribution of cytokine levels for each treatment arm
+- Width of each violin: shows where values are most concentrated
+- Box inside violin: shows the median and interquartile range (IQR)
+
+*Overall Interpretation*: Evidence of potential therapeutic efficacy - as treatment intensity increases, the distribution shifts downward and narrows, indicating both lower median levels and less variability among patients
+
+:::
+::: column
+
+```{r}
+#| fig-width: 8
+#| fig-height: 9
+
+# =========================================
+# Distributions Exercise
+# =========================================
+library(tidyverse)
+
+set.seed(2025)
+
+# ---- Simulate a right-skewed cytokine dataset ----
+n_per_arm <- 150
+arms <- c("Placebo", "LowDose", "HighDose", "Combo")
+
+arm_params <- tibble(
+  treatment = arms,
+  log_mu = c(log(18), log(14), log(11), log(9)),   # mean shift by dose
+  log_sd = c(0.55, 0.50, 0.55, 0.60)
+)
+
+df <- arm_params %>%
+  rowwise() %>%
+  mutate(values = list(rlnorm(n_per_arm, meanlog = log_mu, sdlog = log_sd))) %>%
+  unnest(values) %>%
+  ungroup() %>%
+  rename(cytokine = values) %>%
+  mutate(treatment = factor(treatment, levels = arms))
+
+# ---- Add a few high-value outliers ----
+idx_p <- which(df$treatment == "Placebo") %>% sample(6)
+idx_l <- which(df$treatment == "LowDose") %>% sample(4)
+df$cytokine[idx_p] <- df$cytokine[idx_p] + runif(length(idx_p), 60, 110)
+df$cytokine[idx_l] <- df$cytokine[idx_l] + runif(length(idx_l), 40, 80)
+
+# ---- Violin plot ----
+ggplot(df, aes(x = treatment, y = cytokine, fill = treatment)) +
+  geom_violin(trim = FALSE, alpha = 0.75, linewidth = 0.4, color = "gray30") +
+  geom_boxplot(width = 0.12, color = "white", outlier.shape = NA) +
+  stat_summary(fun = median, geom = "point", size = 2, color = "white") +
+  scale_y_continuous(trans = "log10") +
+  labs(
+    title = "Distribution of Cytokine Levels by Treatment Arm",
+    subtitle = "Violin plots show distribution shape, spread, and outliers (log10 scale).",
+    x = "Treatment Arm",
+    y = "Cytokine (log10 scale)"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+
+
+
+```
+:::
+:::
+
+
+<style>
+.tiny-table table { font-size: 0.8em; }        /* adjust as needed (0.8–0.9em) */
+.tiny-table figcaption, .tiny-table .table-caption { font-size: 0.75em; }
+</style>
+
+
+
+
+
+## <span style="font-size:60%">Summary</span> {.smaller}
+
+::: columns
+::: {.column width="0%"}
+
+:::
+
+
+
+::: {.column width="100%"}
+
+- Turning numbers into perceptible scientific evidence: 
+  
+  - Encoding allows the reader to easily visualize magnitude, change, and relationship
+
+- Bars and scatter plots reveal structure and association
+
+  - Plots that help clarify between-group differences and variable relationships
+
+- Distributions expose the biology of variability
+
+  - Plots like violins and boxplots reveal skew, spread, and outliers
+
+- Interpreting visualized data is scientific reasoning
+
+  - Visualizing magnitude, correlation, and spread enables inference about mechanisms and treatment effects
+
+
+:::
+
+:::
+::: footer
+:::
+
+
+
+
+
+
+
+
+
